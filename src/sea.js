@@ -93,8 +93,8 @@ export function makeSea(city, uniforms, bedPixels) {
       float edge=(1.-smoothstep(.0,lip,depth))*smoothstep(.0,.002,depth)*step(-60.,bd.g)*step(bd.g,25.);  // the lip of each sheet of water
       fo+=edge*.6*bd.a; float caps=bd.g<120.?0.:smoothstep(.80,.93,n1(P*.02+vec2(uTime*.10,0.))*.5+n1(P*.09+vec2(uTime*.5,0.))*.5)*smoothstep(120.,400.,bd.g)*.35; fo+=caps;
       gFoam=smoothstep(.62-fo*.75,1.05-fo*.6,lace+fo*.42)*smoothstep(.02,.2,fo);
-      float murk=1.-exp(-depth*1.1), deep=smoothstep(.5,14.,-bd.r+3.*(n1(P*.006)-.5));
-      vec3 body=mix(vec3(.165,.205,.150),vec3(.040,.115,.120),deep); body=mix(body,vec3(.25,.195,.125),(1.-smoothstep(0.,1.6,-bd.r))*.55);
+      float murk=1.-exp(-depth*1.25), deep=smoothstep(.4,13.,-bd.r+3.*(n1(P*.006)-.5));
+      vec3 body=mix(vec3(.115,.185,.155),vec3(.022,.078,.102),deep); body=mix(body,vec3(.20,.165,.115),(1.-smoothstep(0.,1.5,-bd.r))*.48);
       // West-facing rocky coast. The sandy shallows and transparent bottom
       // belong on the beaches. Leave the drying film and Hòn Bà untouched.
       float west=(1.-smoothstep(-380.,320.,P.x))*smoothstep(-4400.,-3700.,P.y)
@@ -112,7 +112,7 @@ export function makeSea(city, uniforms, bedPixels) {
       vec2 sl=gSlope*smoothstep(-.01,.35,depth); vec3 nw=normalize(vec3(-sl.x,1.,-sl.y)), vw=normalize(cameraPosition-vW), rw=reflect(-vw,nw);
       rw.y=abs(rw.y)+.012; nw=normalize(vw+normalize(rw)); normal=normalize((viewMatrix*vec4(nw,0.)).xyz);`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
-      material.roughness=min(roughnessFactor,1.); material.specularColor=material.specularColorBlended=vec3(.021)*(1.-gFoam*.6);`)
+      material.roughness=min(roughnessFactor,1.); material.specularColor=material.specularColorBlended=vec3(.032)*(1.-gFoam*.65);`)
       // a mirror stays a mirror however clear the water is: reflections add to what shows through
       .replace('#include <opaque_fragment>', `vec3 shine=(reflectedLight.directSpecular+reflectedLight.indirectSpecular)*gThin; float al=diffuseColor.a;
       float fr=min(max(shine.r,max(shine.g,shine.b))/(max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))+.2),.9);

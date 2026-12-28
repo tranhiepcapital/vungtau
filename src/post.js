@@ -1,18 +1,26 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
-// Photographic response: AgX with a firmer contrast curve and richer colour, then a light warm/cool grade.
+// Phản hồi màu phim kiến trúc (AgX Filmic) tách 3 chế độ: Chân thực (mặc định), Điện ảnh, Nguyên bản
 export const PHOTO = `
+  uniform float uGrade;
   vec3 photo(vec3 c){
     const mat3 I=mat3(.856627153315983,.137318972929847,.11189821299995,.0951212405381588,.761241990602591,.0767994186031903,.0482516061458583,.101439036467562,.811302368396859);
     const mat3 O=mat3(1.1271005818144368,-.1413297634984383,-.14132976349843826,-.11060664309660323,1.157823702216272,-.11060664309660294,-.016493938717834573,-.016493938717834257,1.2519364065950405);
     const mat3 A=mat3(.6274,.0691,.0164,.3293,.9195,.0880,.0433,.0113,.8956), B=mat3(1.6605,-.1246,-.0182,-.5876,1.1329,-.1006,-.0728,-.0083,1.1187);
     const mat3 IA=I*A; c=IA*max(c,0.); c=clamp((log2(max(c,1e-10))+12.47393)/16.5,0.,1.);
     vec3 x=c*c, y=x*x; c=15.5*y*x-40.14*y*c+31.96*y-6.868*x*c+.4298*x+.1191*c-.00232;
-    c=pow(max(c,0.),vec3(1.42)); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(l+(c-l)*1.42,0.);
+    float pw = uGrade > 1.5 ? 1.42 : (uGrade > .5 ? 1.24 : 1.15);
+    float sat = uGrade > 1.5 ? 1.42 : (uGrade > .5 ? 1.14 : 1.06);
+    c=pow(max(c,0.),vec3(pw)); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(l+(c-l)*sat,0.);
     c=clamp(B*pow(max(O*c,0.),vec3(2.2)),0.,1.);
-    l=dot(c,vec3(.2126,.7152,.0722)); return clamp(c*mix(vec3(.965,.995,1.05),vec3(1.018,1.,.972),smoothstep(0.,.55,l))*1.06,0.,1.);
+    l=dot(c,vec3(.2126,.7152,.0722));
+    vec3 coolTint = uGrade > .5 && uGrade < 1.5 ? vec3(.93,.985,1.065) : vec3(.965,.992,1.035);
+    vec3 warmTint = uGrade > .5 && uGrade < 1.5 ? vec3(1.045,1.005,.945) : vec3(1.022,1.002,.974);
+    float boost = uGrade > 1.5 ? 1.06 : 1.02;
+    return clamp(c*mix(coolTint,warmTint,smoothstep(0.,.58,l))*boost,0.,1.);
   }`;
+export const GRADE_UNIFORM = { value: 0 };
 
 const VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
 const LUM = 'float lum(vec3 c){ return dot(c,vec3(.2126,.7152,.0722)); }';
@@ -37,11 +45,11 @@ export function makePost(renderer, scene, camera) {
       vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(b.z)<abs(t.z)?b:t));
       float R=clamp(.75+d*.011,.35,9.), k=R/(d*lens.y)*.5, s=0., a=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
       k=min(k,.16); float asp=px.x/px.y, step0=max(px.y*1.5/k,.0);
-      for(float i=0.;i<14.;i++){
-        float f=(i+.5)/14.; f=max(f*f,step0*(.4+f)); float w=a+i*2.39996323; vec3 v=P(vUv+vec2(cos(w)*asp,sin(w))*f*k)-p;
-        float q=dot(v,v); s+=max(dot(v,n)/sqrt(q+1e-6)-.035-d*.0001,0.)*max(1.-q/(R*R),0.);
+      for(float i=0.;i<16.;i++){
+        float f=(i+.5)/16.; f=max(f*f,step0*(.4+f)); float w=a+i*2.39996323; vec3 v=P(vUv+vec2(cos(w)*asp,sin(w))*f*k)-p;
+        float q=dot(v,v); s+=max(dot(v,n)/sqrt(q+1e-6)-.03-d*.00009,0.)*max(1.-q/(R*R),0.);
       }
-      gl_FragColor=vec4(pow(clamp(1.-s/14.*3.1,0.,1.),1.25));
+      gl_FragColor=vec4(pow(clamp(1.-s/16.*3.55,0.,1.),1.32));
     }`, { z: { value: zt.texture }, lens, px });
   const bm = mat(`uniform sampler2D t,z; uniform vec2 dir; void main(){ float c=textureLod(z,vUv,0.).r, s=texture2D(t,vUv).r, w=1.;
       for(int i=-3;i<4;i++){ if(i==0) continue; vec2 u=vUv+dir*float(i); float k=exp(-float(i*i)*.16)*max(0.,1.-abs(textureLod(z,u,0.).r-c)/(c*.012+.04)); s+=texture2D(t,u).r*k; w+=k; } gl_FragColor=vec4(s/w); }`, { t: { value: null }, z: { value: zt.texture }, dir: { value: new THREE.Vector2() } });
@@ -56,10 +64,10 @@ export function makePost(renderer, scene, camera) {
         for(int i=0;i<4;i++){ vec2 o=vec2(i&1,i>>1), u=b+o*px; float k=(o.x>0.?f.x:1.-f.x)*(o.y>0.?f.y:1.-f.y)/(.001+abs(textureLod(z,u,0.).r-d)/d)+1e-5; s+=texture2D(a,u).r*k; w+=k; }
         s/=w; float open=mix(1.,.45,smoothstep(.35,1.6,lum(c)*expo/gain));            // sunlight is not dimmed as much as skylight
         s=mix(1.,s,open*exp(-d*.0007)); c*=mix(vec3(s),vec3(1.),(1.-s)*vec3(.10,.05,.03)); }
-      c+=texture2D(g,vUv).rgb*bloom; vec2 q=vUv-.5; c*=1.-dot(q,q)*.28; c=photo(c*expo);
+      c+=texture2D(g,vUv).rgb*bloom; vec2 q=vUv-.5; c*=1.-dot(q,q)*.20; c=photo(c*expo);
       c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c));
       gl_FragColor=vec4(c+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.,lum(c));
-    }`, { t: { value: main.texture }, dt: { value: main.depthTexture }, a: { value: ao[0].texture }, z: { value: zt.texture }, g: { value: glow[0].texture }, lens, px, bloom: { value: .05 }, expo: { value: 1 }, gain: { value: 1 } });
+    }`, { t: { value: main.texture }, dt: { value: main.depthTexture }, a: { value: ao[0].texture }, z: { value: zt.texture }, g: { value: glow[0].texture }, lens, px, bloom: { value: .05 }, expo: { value: 1 }, gain: { value: 1 }, uGrade: GRADE_UNIFORM });
   const xm = mat(`uniform sampler2D t; uniform vec2 px; void main(){
       vec4 m=texture2D(t,vUv); float a=texture2D(t,vUv+vec2(-.5,-.5)*px).a,b=texture2D(t,vUv+vec2(.5,-.5)*px).a,c=texture2D(t,vUv+vec2(-.5,.5)*px).a,d=texture2D(t,vUv+vec2(.5,.5)*px).a;
       float lo=min(m.a,min(min(a,b),min(c,d))),hi=max(m.a,max(max(a,b),max(c,d))); if(hi-lo<max(.045,hi*.13)){ gl_FragColor=vec4(m.rgb,1.); return; }

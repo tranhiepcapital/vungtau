@@ -7,7 +7,7 @@ export const LEVELS = {                                  // pairs [riding, from 
   full: { n: 0, name: 'full', ratio: 1.75, least: .8, shadows: 3, map: [3072, 3072, 3072], taps: 12, soft: [2.2, 1.7, 1.4], rings: [1.15, 7], due: [1, 3, 90], post: true, idle: 0, workers: 2,
     shell: [1300, 3000], near: 150, tops: 500, boxes: null, trees: [3600, 15000], leaf: [38, 150], plants: 50, street: [800, 700], kerbs: 300, props: 1, wires: [210, 900], posts: [100, 150, 2200, 3400], cables: true,
     cars: 250, carsNear: 290, carsParked: 250, carsAir: 750, carGrade: [28, 92], carsFar: 1, people: 560, walkers: 230, crowd: 165, crowdAir: .9, body: [13, 42], land: [1100, 2600], khu5: [800, 1700, 300], site: [700, 1500, 220], coast: null },
-  middle: { n: 1, name: 'middle', ratio: 1.25, least: .7, shadows: 2, map: [1536, 2048], taps: 5, soft: [1.7, 1.4], rings: [1.5], due: [2, 0], post: false, idle: 30, workers: 2,
+  middle: { n: 1, name: 'middle', ratio: 1.45, least: .75, shadows: 3, map: [2048, 2048, 2048], taps: 8, soft: [2.0, 1.6, 1.3], rings: [1.25, 6.5], due: [2, 4, 90], post: true, idle: 30, workers: 2,
     shell: [600, 1100], near: 90, tops: 260, boxes: [1600, 3800], few: .15, trees: [1400, 6000], leaf: [24, 95], plants: 26, street: [420, 420], kerbs: 130, props: .6, wires: [130, 380], posts: [60, 95, 600, 900], cables: false,
     cars: 110, carsNear: 170, carsParked: 130, carsAir: 400, carGrade: [14, 55], carsFar: .4, people: 190, walkers: 80, crowd: 110, crowdAir: .5, body: [7, 26], land: [500, 1500], khu5: [450, 1100, 170], site: [400, 900, 120], coast: [700, 2200] },
   light: { n: 2, name: 'light', ratio: 1, least: .6, shadows: 2, map: [1024, 1536], taps: 1, soft: [1, 1], rings: [1.5], due: [10, 0], post: false, idle: 30, workers: 1,

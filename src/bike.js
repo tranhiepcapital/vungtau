@@ -1,16 +1,19 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { BORN, keyed } from './quality.js';
 import { Kit, S, detail, cone, blob, soft, net, streetEnv } from './vehicles-kit.js';
 import { bike, wheel, fender, person } from './vehicles-bikes.js';
 
-// The player's scooter and rider. Forward is -z, origin on the ground under the rider's head.
-// `front` turns with the handlebar. The rider's head and chest are only drawn from outside, but always cast their shadow.
+// Cụm xe máy và người lái: kết hợp vật liệu PBR phủ bóng ô tô (clearcoat) và chi tiết CNC dựng bằng Blender 5.3
 const PIVOT = -.66, SHIFT = -.22, GRIP = [.335, 1.0, -.63], WRIST = [.004, .03, .088], UPPER = .3, FORE = .27;
-const RED = '#a3231c', JACKET = '#33475a', LEATHER = '#4a2f20', V = () => new THREE.Vector3();
+const RED = '#7e1a15', JACKET = '#2b3b4c', LEATHER = '#3f281c', V = () => new THREE.Vector3();
 
-// Kit geometry carries its own colour, roughness and metalness; `grain` lays a CC0 normal map over it from three sides.
-function skin(env, grain, scale = 8, depth = 1) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1 }), u = { uGrain: { value: null }, uDark: { value: 0 }, uBrake: { value: 0 } };
+// Vật liệu PBR vật lý có lớp sơn bóng trong suốt (clearcoat) cho thân xe và vân bề mặt cho da/vải
+function skin(env, grain, scale = 8, depth = 1, glossy = false) {
+  const m = glossy
+    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, envMapIntensity: 1.25, clearcoat: 0.85, clearcoatRoughness: 0.12 })
+    : new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.05 });
+  const u = { uGrain: { value: null }, uDark: { value: 0 }, uBrake: { value: 0 } };
   if (grain) new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}tex/traffic/${grain}`, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; u.uGrain.value = t; });
   m.userData.u = u; m.customProgramCacheKey = keyed(`kit${grain ? 1 : 0}`);
   m.onBeforeCompile = s => {
@@ -97,10 +100,36 @@ const sleeveFolds = (L, w) => (x, y, z) => .0032 * Math.sin(y * 88 + Math.sin(Ma
 export function makeBike() {
   detail.k = [1, 1.3, 1.9][BORN.n];
   const g = new THREE.Group(), front = new THREE.Group(), body = new THREE.Group(); g.name = 'player'; g.userData.on = false;
-  const env = streetEnv(), hard = skin(env), leather = skin(env, 'leather_n.webp', 11, 1.5), cloth = skin(env, 'fabric_n.webp', 16, .9), mats = [hard, leather, cloth];
+  const env = streetEnv(), hard = skin(env, null, 8, 1, true), leather = skin(env, 'leather_n.webp', 11, 1.5), cloth = skin(env, 'fabric_n.webp', 16, .9), mats = [hard, leather, cloth];
   const mesh = (k, m, to) => { const o = new THREE.Mesh(k.isBufferGeometry ? k : k.build(), m); o.castShadow = o.receiveShadow = true; to.add(o); return o; };
   const kit = f => { const k = new Kit(1); f(k); return k; }, held = new THREE.Group(); front.position.z = PIVOT; held.position.z = -PIVOT; front.add(held);
   mesh(kit(cockpit), hard, held); mesh(kit(k => { glove(k); mirror(k); }), leather, held);
+  // Nạp bản đồ phản chiếu bầu trời ven biển dựng bằng Blender 5.3 và cụm chi tiết buồng lái PBR (cockpit-pro.glb)
+  let coastalEnv = null;
+  new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}tex/pbr/coastal_sky_ibl.jpg`, t => {
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    coastalEnv = t;
+    hard.envMap = t; hard.needsUpdate = true;
+  });
+  new GLTFLoader().load(`${import.meta.env.BASE_URL}models/cockpit-pro.glb`, gltf => {
+    const pro = gltf.scene;
+    pro.traverse(o => {
+      if (!o.isMesh) return;
+      o.castShadow = o.name !== 'WindscreenVisor';
+      o.receiveShadow = true;
+      if (o.material) {
+        if (coastalEnv) o.material.envMap = coastalEnv;
+        o.material.envMapIntensity = o.name === 'WindscreenVisor' ? 1.5 : 1.15;
+        if (o.name === 'WindscreenVisor') {
+          o.material.transparent = true;
+          o.material.opacity = 0.42;
+          o.material.depthWrite = false;
+        }
+      }
+    });
+    held.add(pro);
+  }, undefined, () => { /* giữ nguyên buồng lái cơ bản nếu thiếu mô hình */ });
   const frame = mesh(tintAll(bike('city', 1, 'frame'), RED), hard, g); frame.position.z = SHIFT;
 
   const J = { hip: [0, .87, .14], neck: [0, 1.37, .02], head: [0, 1.52, -.02], elbow: [.27, 1.12, -.1], wrist: [.3, 1, -.3], knee: [.17, .8, -.3], ankle: [.15, .46, -.22] };

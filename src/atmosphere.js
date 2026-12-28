@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { makeSky, air, HAZE } from './sky.js';
 import { sunAt } from './sun.js';
-import { makePost, makePlain, PHOTO } from './post.js';
+import { makePost, makePlain, PHOTO, GRADE_UNIFORM } from './post.js';
 import { Q, S, changed, shadersFor, small } from './quality.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, MOST = 3;      // shadow maps, each covering a wider ring; how many are used: quality.js
@@ -10,7 +10,11 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches, MOST = 3; 
 const C = THREE.ShaderChunk;
 const swap = (chunk, from, to) => { if (!C[chunk].includes(from)) throw new Error(`three changed: ${chunk}`); C[chunk] = C[chunk].replace(from, to); };
 THREE.UniformsLib.fog.uAir = { value: air.a };
-for (const s of Object.values(THREE.ShaderLib)) if (s.uniforms.fogColor) s.uniforms.uAir = { value: air.a };
+THREE.UniformsLib.fog.uGrade = GRADE_UNIFORM;
+for (const s of Object.values(THREE.ShaderLib)) {
+  if (s.uniforms.fogColor) s.uniforms.uAir = { value: air.a };
+  if (s.uniforms) s.uniforms.uGrade = GRADE_UNIFORM;
+}
 // On the lightest level the haze is worked out at the corners of the triangles.
 C.fog_pars_vertex = `#ifdef USE_FOG
  varying vec3 vAir;

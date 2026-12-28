@@ -24,6 +24,7 @@ import { makeSeafront } from './seafront.js';
 import { makeMap } from './map.js';
 import { makeRide } from './ride.js';
 import { makeAtmosphere } from './atmosphere.js';
+import { GRADE_UNIFORM } from './post.js';
 import { makeStreets } from './streets.js';
 import { makeTraffic } from './traffic.js';
 import { makePedestrians } from './pedestrians.js';
@@ -35,6 +36,15 @@ import { makeFinder } from './finder.js';
 import { distant, farOff, merge, sortCoast } from './leaner.js';
 
 const $ = id => document.getElementById(id);
+// Kết nối bộ chọn phong cách màu sắc (0: Chân thực, 1: Điện ảnh, 2: Nguyên bản)
+const gradeEl = $('grade');
+if (gradeEl) {
+  try { const saved = localStorage.getItem('vt3d.mau'); if (saved === '0' || saved === '1' || saved === '2') { gradeEl.value = saved; GRADE_UNIFORM.value = +saved; } } catch {}
+  gradeEl.addEventListener('change', () => {
+    GRADE_UNIFORM.value = +gradeEl.value;
+    try { localStorage.setItem('vt3d.mau', gradeEl.value); } catch {}
+  });
+}
 const streetLife = { enabled: true };
 const lifeKey = 'vt3d.giaothong';
 try { streetLife.enabled = !gon && localStorage.getItem(lifeKey) !== 'off'; } catch { /* storage unavailable */ }

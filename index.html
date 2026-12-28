@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23c8472f' d='M6 6h4l1 9H5zM5 3h6v2H5zM8 0l3 2H5z'/%3E%3C/svg%3E">
+<title>Bản đồ 3D Vũng Tàu</title>
+<meta name="description" content="Mô phỏng không gian 3D và trải nghiệm lái xe quanh bán đảo Vũng Tàu ngay trên trình duyệt.">
+<script>
+// Cơ chế hiển thị thông báo rõ ràng nếu trình duyệt gặp lỗi tải dữ liệu hoặc thiếu đồ họa 3D
+function stuck(text) {
+  var l = document.getElementById('load'); if (!l) return setTimeout(stuck, 50, text);
+  var d = document.createElement('div'), b = document.createElement('button');
+  d.textContent = text; b.textContent = 'Tải lại trang';
+  b.onclick = function () { tried(''); location.reload(); };
+  d.appendChild(b); l.replaceChildren(d); l.classList.remove('done');
+}
+function tried(v) {
+  try { return v === undefined ? sessionStorage.getItem('vt3d_tried') : v ? sessionStorage.setItem('vt3d_tried', v) : sessionStorage.removeItem('vt3d_tried'); }
+  catch (e) { return 1; }
+}
+var going = false;
+function again(text, url) {
+  if (going) return; going = true; clearInterval(late);
+  var n = +tried() || 0; if (n < 3) tried(n + 1);
+  if (n >= 3 || +tried() !== n + 1) return stuck(text);
+  var go = function () { location.reload(); };
+  setTimeout(function () {
+    if (!url || !window.fetch) return go();
+    var most = setTimeout(go, 8000), done = function () { clearTimeout(most); go(); };
+    fetch(url, { cache: 'reload' }).then(function (r) { return r.text(); }).then(done, done);
+  }, 2000 * Math.pow(2, n));
+}
+var waited = 0, late = setInterval(function () {
+  if (document.hidden || ++waited < 30) return;
+  clearInterval(late);
+  if (!document.querySelector('#load button')) stuck('Tải lâu hơn thường lệ. Hãy đợi thêm hoặc tải lại trang.');
+}, 1000);
+function shownOnce() { clearInterval(late); if (!going) tried(''); }
+addEventListener('error', function (e) {
+  var t = e.target;
+  if (t === window && /WebGL context/.test(e.message) && !document.querySelector('#load button')) {
+    clearInterval(late);
+    return stuck('Trình duyệt không mở được đồ họa 3D (WebGL). Hãy bật tăng tốc phần cứng hoặc khởi động lại trình duyệt.');
+  }
+  var url = t.tagName === 'SCRIPT' ? t.src : t.tagName === 'LINK' ? t.href : '';
+  if (url.indexOf(location.origin + '/') !== 0) return;
+  again('Không tải được tài nguyên trang.', url);
+}, true);
+</script>
+<style>
+:root{--ink:#14323d;--paper:#fffaf0;--accent:#c8472f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9d3e2;font:15px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+canvas{display:block;touch-action:none}
+h1{position:fixed;left:max(24px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em;color:#fff;text-shadow:0 1px 10px #0f3a4a99;pointer-events:none}
+#panel{position:fixed;left:50%;bottom:max(38px,calc(env(safe-area-inset-bottom) + 30px));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;background:var(--paper);border-radius:14px;box-shadow:0 6px 24px #0f3a4a40;max-width:calc(100vw - 24px);z-index:3}
+#places{flex:none;width:176px;min-height:44px;font:inherit;font-weight:600;color:var(--ink);background:#e6ede6;border:0;border-radius:9px;padding:0 32px 0 12px;cursor:pointer}
+#places,#look{appearance:none;-webkit-appearance:none;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2314323d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+#places:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.riding #places{display:none}
+button{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-radius:9px;padding:10px 11px;min-height:44px;white-space:nowrap;cursor:pointer}
+button:hover{background:#14323d14}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+label{display:flex;align-items:center;gap:8px;padding:0 12px;border-left:1px solid #14323d26;font-weight:600;white-space:nowrap}
+#clock{font-variant-numeric:tabular-nums;width:3em}
+input[type=range]{width:120px;height:44px;accent-color:var(--accent)}
+.tag{position:fixed;left:0;top:0;padding:4px 9px;border-radius:7px;background:var(--paper);font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap;will-change:transform}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:14px;background:var(--paper)}
+#notice{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(4px,env(safe-area-inset-bottom));font-size:11px;color:#fff;text-align:right;z-index:4}
+#notice summary{list-style:none;cursor:pointer;padding:4px 6px;border-radius:6px;text-shadow:0 0 4px #0f3a4a,0 0 2px #0f3a4a}
+#notice summary::-webkit-details-marker{display:none}
+#notice summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#notice p{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(98px,calc(env(safe-area-inset-bottom) + 92px));z-index:6;width:min(360px,calc(100vw - 24px));margin:0;padding:12px 14px;border-radius:12px;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.45;text-align:left;box-shadow:0 8px 28px #0f3a4a45}
+.riding #notice p{bottom:max(34px,calc(env(safe-area-inset-bottom) + 28px))}
+#ride{background:var(--accent);color:var(--paper);padding:10px 18px}
+#ride:hover{background:var(--accent);filter:brightness(.93)}
+#hint{display:none;position:fixed;left:50%;top:max(20px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:8px 14px;border-radius:10px;background:#14323dcc;color:var(--paper);text-align:center;pointer-events:none;max-width:min(560px,calc(100vw - 24px));z-index:3}
+#quality{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));gap:6px;padding:0 4px 0 12px;border:0;border-radius:10px;background:#fffaf0d9;font-size:13px;z-index:3}
+#look{font:inherit;color:inherit;background-color:transparent;border:0;border-radius:7px;min-height:44px;padding:0 28px 0 4px;cursor:pointer}
+#look:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#shortcuts{width:min(380px,calc(100vw - 32px));max-height:90dvh;overflow:auto;margin:auto;padding:14px 20px 18px;border:0;border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 18px 64px #14323d45}
+#shortcuts::backdrop{background:#102e3a70}
+#shortcuts header,#shortcuts li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#shortcuts h2{margin:0;font-size:20px}
+#shortcuts button{font-size:23px;padding:0;width:44px;margin-right:-10px}
+#shortcuts ul{padding:0;margin:0;list-style:none}
+#shortcuts li{min-height:31px;font-size:14px}
+#shortcuts kbd{font:600 12.5px system-ui;white-space:nowrap;padding:2px 7px;border:1px solid #14323d30;border-bottom-width:2px;border-radius:6px;background:white}
+#shortcuts h3{font-size:13.5px;border-top:1px solid #14323d25;padding-top:10px;margin:8px 0 4px}
+#lifeState{font-size:12px;color:#476366}
+#switching{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:10px 16px;border-radius:10px;background:#14323de6;color:var(--paper);pointer-events:none;z-index:5}
+#switching:empty{display:none}
+.riding h1{display:none}
+@media(max-width:999px){.riding #quality{display:none}}
+.riding #panel{bottom:auto;top:max(16px,env(safe-area-inset-top))}
+.riding #hint{display:block;top:calc(max(16px,env(safe-area-inset-top)) + 70px);animation:fade 1s 9s forwards}
+@keyframes fade{to{opacity:0}}
+#view,#speed{display:none}
+.riding #view,.riding #speed{display:block}
+#speed{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(34px,calc(env(safe-area-inset-bottom) + 28px));margin:0;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 10px #0f3a4a99;pointer-events:none}
+#aloft{position:fixed;left:max(24px,env(safe-area-inset-left));bottom:max(114px,calc(env(safe-area-inset-bottom) + 106px));margin:0;max-width:min(400px,calc(100vw - 48px));font-size:17px;font-weight:600;color:#fff;text-shadow:0 1px 8px #0f3a4acc,0 0 2px #0f3a4a;pointer-events:none}
+.riding #aloft{display:none}
+.riding.dash:not(.thumbs) #speed{display:none}
+#here{position:fixed;left:0;top:0;margin:0;padding:6px 10px;border-radius:7px;background:var(--ink);color:var(--paper);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+body:not(.riding) canvas:active{cursor:grabbing}
+#speed small{margin-left:5px;font-size:15px;font-weight:600}
+.touch{display:none}
+@media(pointer:coarse){.keys,button.keys{display:none}.touch{display:inline}}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#a9d3e2;font-size:18px;font-weight:600;transition:opacity .5s;z-index:10}
+#load.done{opacity:0;pointer-events:none}
+#load>div{text-align:center;padding:0 24px}
+#load button{display:block;margin:14px auto 0;padding:10px 18px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;cursor:pointer}
+@media(min-width:761px) and (max-width:1024px){#places{width:152px}input[type=range]{width:96px}}
+@media(max-width:760px){h1{font-size:23px}button.keys{display:none}body:not(.riding) #panel{display:grid;grid-template-columns:repeat(3,1fr);width:calc(100vw - 24px)}#places{width:auto;min-width:0}#panel label{grid-column:span 2;min-width:0;border:0}.riding #panel label{display:none}input[type=range]{flex:1;min-width:0}#notice{left:12px;right:12px;text-align:center}#notice p{left:12px;right:12px;width:auto;bottom:max(156px,calc(env(safe-area-inset-bottom) + 148px))}#aloft{left:16px;bottom:max(168px,calc(env(safe-area-inset-bottom) + 160px));font-size:15px}}
+</style>
+</head>
+<body>
+<h1>Vũng Tàu</h1>
+<div id="tags" aria-hidden="true"></div>
+<div id="panel">
+  <select id="places" aria-label="Chọn nơi để ngắm hoặc lái xe">
+      <option value="" disabled selected>Chọn nơi</option>
+      <optgroup label="Địa danh" id="famous"></optgroup>
+      <optgroup label="Lái xe ven biển">
+        <option value="ride:halong">Hạ Long</option>
+        <option value="ride:quangtrung">Quang Trung</option>
+        <option value="ride:tranphu">Trần Phú</option>
+      </optgroup>
+      <optgroup label="Ngắm cảnh ven biển">
+        <option value="halong-baidua">Bãi Dứa</option>
+        <option value="nghinhphong">Cổng Trời</option>
+        <option value="cape">Mũi Nghinh Phong</option>
+        <option value="tranphu">Bãi Dâu</option>
+        <option value="baidau">Đức Mẹ Bãi Dâu</option>
+      </optgroup>
+  </select>
+  <button id="find" title="Tìm phố, gửi chỗ này (F)">Tìm phố</button>
+  <button id="mapButton" title="Bản đồ (M)">Bản đồ</button>
+  <button id="view">Góc nhìn</button>
+  <label>Giờ <input id="time" type="range" min="0" max="24" step="0.1" value="9"><span id="clock">09:00</span></label>
+  <button id="keys" class="keys" title="Phím tắt (/)">Phím tắt</button>
+  <button id="ride">Đi xe</button>
+</div>
+<label id="quality">Hình ảnh <select id="look"><option value="auto">Tự động</option><option value="light">Nhẹ</option><option value="middle">Vừa</option><option value="full">Đẹp</option></select></label>
+<p id="switching" role="status"></p>
+<dialog id="shortcuts" aria-labelledby="shortcutTitle">
+  <header><h2 id="shortcutTitle">Phím tắt</h2><button id="closeShortcuts" aria-label="Đóng phím tắt" autofocus>×</button></header>
+  <ul>
+    <li>Hiện hoặc ẩn phím tắt <span><kbd>/</kbd> <kbd>?</kbd></span></li>
+    <li>Bản đồ <kbd>M</kbd></li>
+    <li>Tìm phố, gửi chỗ này <kbd>F</kbd></li>
+    <li><span>Người và xe <span id="lifeState"></span></span> <kbd>T</kbd></li>
+  </ul>
+  <h3>Khi nhìn từ trên cao</h3>
+  <ul>
+    <li>Di chuyển <span><kbd>Kéo chuột</kbd> <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></span></li>
+    <li>Lại gần, ra xa <span><kbd>Cuộn</kbd> <kbd>+</kbd> <kbd>-</kbd></span></li>
+    <li>Xoay và nghiêng <kbd>Kéo chuột phải</kbd></li>
+    <li>Xuống chạy xe <kbd>Bấm</kbd></li>
+  </ul>
+  <h3>Khi lái xe</h3>
+  <ul>
+    <li>Tăng ga <span><kbd>W</kbd> <kbd>↑</kbd></span></li>
+    <li>Phanh và lùi <span><kbd>S</kbd> <kbd>↓</kbd></span></li>
+    <li>Rẽ trái, phải <span><kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd></span></li>
+    <li>Chạy nhanh <kbd>Shift</kbd></li>
+    <li>Nhìn quanh <kbd>Kéo chuột</kbd></li>
+    <li>Nhìn lại sau <kbd>Q</kbd></li>
+    <li>Đổi góc nhìn <kbd>V</kbd></li>
+    <li>Trở về đường <kbd>R</kbd></li>
+    <li>Bay lên <kbd>Esc</kbd></li>
+  </ul>
+</dialog>
+<dialog id="finder" aria-labelledby="finderTitle">
+  <header><h2 id="finderTitle">Tìm phố, chỗ quen</h2><button id="closeFinder" aria-label="Đóng">×</button></header>
+  <input id="findText" type="search" role="combobox" aria-expanded="true" aria-controls="found" aria-autocomplete="list" aria-label="Tên đường, hẻm hoặc quán" placeholder="Tên đường, hẻm hoặc quán" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="80" autofocus>
+  <p id="findNote" role="status"></p>
+  <ul id="found" role="listbox" aria-label="Kết quả"></ul>
+  <footer><button id="send">Gửi chỗ này</button><span id="sendNote" role="status">Người nhận mở ra đúng chỗ bạn đang xem.</span><input id="sendLink" readonly hidden aria-label="Liên kết tới chỗ này"></footer>
+</dialog>
+<button id="mini" aria-label="Mở bản đồ (M)"><canvas></canvas><span></span></button>
+<dialog id="atlas" aria-label="Bản đồ Vũng Tàu">
+  <canvas aria-label="Chọn đường để đặt xe"></canvas>
+  <header><strong>Vũng Tàu</strong><button id="fit">Toàn cảnh</button><button id="locate">Vị trí xe</button></header>
+  <button id="dismiss" aria-label="Đóng bản đồ">×</button>
+  <aside><b>B</b><button id="zoomIn" aria-label="Phóng to">+</button><button id="zoomOut" aria-label="Thu nhỏ">−</button></aside>
+  <div id="legend"><span>Xe của bạn</span><span>Vị trí mới</span></div>
+  <footer><span role="status"></span><button id="reverse">Đổi hướng</button><button id="placeBike">Đặt xe tại đây</button></footer>
+</dialog>
+<div id="pad" role="group" aria-label="Lái xe">
+  <button data-key="KeyA" aria-label="Rẽ trái"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button data-key="KeyD" aria-label="Rẽ phải"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button data-key="KeyS">Phanh</button>
+  <button data-key="KeyW">Ga</button>
+</div>
+<p id="speed">0 <small>km/h</small></p>
+<p id="hint"><span class="keys">W ga, S phanh, A D lái. Nhấn / hoặc ? để xem phím tắt.</span><span class="touch">Giữ nút Ga để chạy, nút trái phải để lái. Vuốt màn hình để nhìn quanh.</span></p>
+<p id="aloft" role="status"><span class="keys">Bấm một tên, hoặc bất cứ chỗ nào, để xuống đó chạy xe. Cuộn để lại gần, kéo để di chuyển.</span><span class="touch">Chạm một chỗ để xuống đó chạy xe. Chụm hai ngón để lại gần, kéo để di chuyển.</span></p>
+<p id="here" hidden></p>
+<details id="notice"><summary>Lưu ý độ chính xác</summary><p>Mô phỏng không gian 3D phục vụ trải nghiệm và nghiên cứu nội bộ. Vị trí công trình, tên đường và biển hiệu có thể khác thực tế theo thời gian; không sử dụng để dẫn đường giao thông.</p></details>
+<div id="load" role="status">Đang dựng thành phố…</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

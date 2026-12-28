@@ -1,0 +1,37 @@
+// Seen: pale blue wall with white lattice panels, coral posts, red tile coping, the rounded blue volumes with slits and louvres, coral and lilac bays, three linked rounded squares, bus shelter, grey gate, the painted hoarding. Guessed: rear block, depth, everything hidden by trees.
+import { street } from '../streetfront.js';
+export default kit => {
+  const T = street(kit), { box, panel, quad, bars, at, stop, cyl, text, window } = T, X = s => 288 - s, W = '#ffffff', small = kit.small;
+  const B = '#a9d3dd', C = '#e8936c', L = '#d9c8dc', TILE = '#b8503a', dark = '#4a5a5e';
+  const lattice = kit.paint(96, 96, g => { g.fillStyle = '#eef0ee'; g.fillRect(-3, -3, 102, 102); g.fillStyle = '#5a6664'; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const x = 6 + i * 12, y = 6 + j * 12; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + 4, y); g.lineTo(x, y + 4); g.lineTo(x - 4, y); g.fill(); } });
+  const louvre = T.slats('#7f8b90', '#3b4448', 9), glass = kit.paint(64, 64, g => { g.fillStyle = '#4f6a5e'; g.fillRect(-3, -3, 70, 70); g.fillStyle = '#8fa89a'; g.fillRect(0, 0, 64, 20); });
+  const wall = (s0, s1) => { const l = X(s1), r = X(s0), n = Math.round((r - l) / 4.7), k = (r - l) / n; box(l, r, -.5, .35, -.12, .14, '#4a4a4c'); box(l, r, .35, 2.45, -.1, .1, B); box(l, r, 2.45, 2.62, -.24, .24, TILE); quad([l, 2.62, .24], [r, 2.62, .24], [r, 2.78, 0], [l, 2.78, 0], TILE); stop(l, -.2, r, -.2, r, .2, l, .2);
+    for (let i = 0; i <= n; i++) { const x = l + i * k; box(x - .17, x + .17, -.5, 2.62, -.18, .18, C); box(x - .27, x + .27, 2.62, 2.86, -.27, .27, TILE); if (i < n) for (let j = 0; j < 3; j++) { const a = x + k * (.13 + j * .26); panel(a, a + k * .22, .8, 2.1, .115, W, { cell: lattice }); } } };
+  wall(236.3, 248); wall(248, 261); wall(285.6, 316.8); wall(320.8, 341.6);
+  { const l = X(320.8), r = X(316.8); panel(l, r, .1, 2.2, 0, W, small ? { cell: T.slats('#9da1a5', '#5a5e62', 8) } : { cell: bars('#8e9296', 14), kind: 'cut' }); for (const x of [l, (l + r) / 2, r - .1]) box(x, x + .1, 0, 2.3, -.04, .06, '#8e9296'); box(l, r, .1, 1.2, -.03, .03, '#a9adb0'); }
+  // a rounded volume: sheer face, the foot curving back under
+  const pod = (s0, s1, y0, y1, z, col, shade) => { const l = X(s1), r = X(s0), n = small ? 3 : 5, R = 1.7; box(l, r, y0 + R, y1, z - 3, z, col); let p = [y0 + R, z]; for (let i = 1; i <= n; i++) { const a = i / n * Math.PI / 2, q = [y0 + R - R * Math.sin(a), z - R * (1 - Math.cos(a))]; quad([l, q[0], q[1]], [r, q[0], q[1]], [r, p[0], p[1]], [l, p[0], p[1]], i > 1 ? shade : col); p = q; } quad([l, p[0], z - 3], [r, p[0], z - 3], [r, p[0], p[1]], [l, p[0], p[1]], dark); };
+  const slits = (s0, s1, y, n) => { for (let i = 0; i < n; i++) panel(X(s1), X(s0) - i * .5, y - i * .45, y - i * .45 + .2, -1.97, '#6f8a80'); };
+  const block = (s0, s1, y0, y1, z0, z1, c) => box(X(s1), X(s0), y0, y1, z0, z1, c), slit = (s, y0, y1) => { panel(X(s) - .14, X(s) + .14, y0, y1, -1.96, W, { cell: glass }); };
+  // inland wing beside Nguyễn Kim
+  block(239.5, 251, -.5, 10.4, -26, -2.6, '#b9d8df'); pod(240, 250.5, 3.2, 8.4, -2, B, '#8dbcc4'); slits(241.5, 249, 7, 4); panel(X(251), X(239.5), 8.6, 10.6, -1.9, W, { cell: louvre, sv: 1 }); block(239.2, 251.4, 10.6, 11, -26.3, -1.6, '#c9d3d6'); block(239.2, 251.4, 12, 12.35, -26.3, -1.6, '#c9d3d6'); for (const s of [240, 244, 248, 251]) block(s, s + .15, 11, 12, -2, -1.85, '#aab4b8');
+  // the painted hoarding on the wall
+  { const l = X(256.4), r = X(247.6); box(l, r, 2.85, 6.6, -.4, -.25, '#d9dee0'); const cell = kit.paint(420, 180, (g, w, h) => { g.fillStyle = '#dfe9ec'; g.fillRect(-3, -3, w + 6, h + 6); g.fillStyle = '#6fbcd0'; for (const [x, y, a] of [[.05, .8, -.6], [.1, .7, -.2], [.16, .84, .3], [.09, .94, .8], [.02, .62, -1], [.14, .16, .5], [.22, .1, .2], [.3, .14, -.2]]) { g.save(); g.translate(x * w, y * h); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(22, -16, 50, 0); g.quadraticCurveTo(22, 14, 0, 0); g.fill(); g.restore(); } g.fillStyle = '#4fa3b4'; g.fillRect(w * .52, h * .2, w * .38, h * .13); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = W; g.font = 'bold 18px Arial'; g.fillText('CỐT LÕI CỦA', w * .71, h * .27); g.fillStyle = '#2f8a9a'; g.font = 'italic 34px "Snell Roundhand", cursive'; g.fillText('Hạnh phúc', w * .71, h * .47); g.font = 'bold 14px Arial'; g.fillText('là', w * .71, h * .64); g.font = 'bold 32px Arial'; g.fillText('ĐẠO ĐỨC', w * .71, h * .82); }); panel(l, r, 2.85, 6.6, -.23, W, { cell, glow: .2 }); }
+  // wing towards the pagoda: two rounded ends, louvres, bays in coral, lilac and blue
+  block(300.5, 339, -.5, 11.4, -27, -2.7, '#b4d3da'); block(300.2, 339.3, 11.4, 11.8, -27.3, -1.5, '#c9d3d6'); block(300.5, 339, 2.9, 3.15, -3, -1.6, dark);
+  pod(300.8, 311, 3.2, 9.4, -2, B, '#7fb0b6'); pod(327.6, 338.8, 3.2, 9.4, -2, B, '#7fb0b6'); slits(329, 335.5, 7.6, 4);
+  for (const [a, b] of [[311, 313.1], [325.5, 327.6]]) panel(X(b), X(a), 3.3, 9.2, -2.2, W, { cell: louvre, sv: 2.4 }), block(a, a + .12, 3.2, 9.4, -2.5, -1.95, dark);
+  for (const [a, b, c, t] of [[313.1, 317, C, 10.6], [317, 321, L, 10], [321, 325.5, B, 9.6]]) { block(a, b, 3.3, t, -3, -2, c); const m = (a + b) / 2; slit(m - .95, 4.8, 7.8); slit(m, 5.4, 8.6); slit(m + .9, 6.2, 9.2); }
+  panel(X(339), X(300.5), 9.5, 11.3, -2.6, W, { cell: louvre, sv: 1 });
+  for (const [s, y] of [[305.6, 7.6], [304.8, 6.9], [303.9, 6.1]]) for (const [a, b, c, d] of [[-.85, .85, .78, .9], [-.85, .85, -.9, -.78], [-.9, -.78, -.85, .85], [.78, .9, -.85, .85]]) box(X(s) + a, X(s) + b, y + c, y + d, -2, -1.9, '#e6eef0');
+  block(300.2, 300.6, 3, 11.4, -5, -1.8, C);
+  // side towards the lane, rear block with class windows
+  const win = window('#b9d3d8', { w: .7, h: .5, bars: 2, glass: '#5f7a80', frame: '#e9eeee', band: '#e8b294' });
+  at(X(339) - .03, 0, -14.5, -Math.PI / 2, () => panel(-12, 12, .2, 11, 0, W, { cell: win, su: 3.4, sv: 3.6 })); at(X(239.5) + .03, 0, -14, Math.PI / 2, () => panel(-12, 12, .2, 10.4, 0, W, { cell: win, su: 3.4, sv: 3.5 }));
+  block(239.5, 339, -.5, 12.2, -38, -28, '#b9d3d8'); panel(X(300.4), X(251), .2, 11.8, -27.95, W, { cell: win, su: 3.6, sv: 3.8 }); block(239.2, 339.3, 12.2, 12.6, -38.3, -27, '#c98a6e');
+  // blue roof of the bicycle shed over the wall, bus shelter in front of it
+  quad([X(299.6), 3.1, -1], [X(286.4), 3.1, -1], [X(286.4), 3.9, -5.5], [X(299.6), 3.9, -5.5], '#2f62a6'); quad([X(286.4), 3.08, -1], [X(299.6), 3.08, -1], [X(299.6), 3.88, -5.5], [X(286.4), 3.88, -5.5], '#37506e'); for (const s of [287, 299]) block(s, s + .1, 0, 3.1, -1.2, -1.1, '#8b9296');
+  { const l = X(302), r = X(294.2), z = 1.1; for (const x of [l + .8, (l + r) / 2, r - .8]) { box(x - .06, x + .06, 0, 2.5, z - .06, z + .06, '#7d868c'); box(x - .05, x + .05, 2.45, 2.55, z, z + 1.5, '#7d868c'); } quad([l, 2.62, z + 1.6], [r, 2.62, z + 1.6], [r, 2.86, z + .5], [l, 2.86, z + .5], '#2a66b4'); quad([l, 2.86, z + .5], [r, 2.86, z + .5], [r, 2.72, z - .2], [l, 2.72, z - .2], '#2a66b4'); quad([r, 2.6, z + 1.6], [l, 2.6, z + 1.6], [l, 2.7, z - .2], [r, 2.7, z - .2], '#5a6a78'); for (const x of [l + 1, (l + r) / 2 + .3]) box(x, x + 2.6, .42, .48, z + .3, z + .75, '#b4b9bc'); box(l + .8, r - .8, .6, .7, z, z + .05, '#2a66b4'); box(l + .8, r - .8, 1.05, 1.1, z, z + .05, '#7d868c'); stop(l + .8, z - .1, r - .8, z - .1, r - .8, z + .1, l + .8, z + .1); }
+  box(X(238.3), X(236.4), 0, 1.75, .4, 1.3, '#b5b6ac');
+  return T.pack();
+};

@@ -1,0 +1,47 @@
+// Guessed: heights (floors counted, 3.5 m each), rears, what the posters show.
+import { white } from '../front.js';
+import { street } from '../streetfront.js';
+import { logoBoard, logoCell } from '../logo.js';
+
+export const logos = ['acb-word-w', 'acb-full-w'];
+export default kit => {
+  const T = street(kit), { root, box, panel, quad, sign, text, at, roof, cyl, pack } = T;
+  // The Ship
+  const l = -14.5, r = -1.3, b = -26, Z = -2.9, h0 = 3.5, h1 = 8.5, dark = '#41454b', red = '#d42a30';
+  box(l + .1, r, h0, h1 - .3, b, Z - .3, '#3a3d43'); box(l + .3, r - .1, -.5, h0, b, Z - 2.2, '#17181b'); box(l, r, -.5, .25, b, Z, '#8d8f90');
+  const hex = kit.paint(256, 224, g => { g.fillStyle = '#4a4f56'; g.fillRect(-3, -3, 262, 230); for (let j = -1; j < 9; j++) for (let i = -1; i < 9; i++) { const x = i * 32 + (j & 1 ? 16 : 0), y = j * 28; for (const [R, c] of [[17, '#2c2f34'], [14.5, '#5a6068'], [9, '#33373c'], [6, '#22252a']]) { g.fillStyle = c; g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(x + R * Math.sin(k * Math.PI / 3), y + R * Math.cos(k * Math.PI / 3)); g.fill(); } } });
+  panel(l, r, h0, h1, Z, white, { cell: hex, su: 3.6, sv: 3.15, glow: .12 }); const n = kit.small ? 14 : 28; for (let i = 0; i < n; i++) { const x = l + (r - l) * (i + .25) / n; panel(x, x + (r - l) / n / 2, h1, h1 + .16, Z, dark); if (i % 2) panel(x - .2, x + .25, h0 - .12, h0 + .1, Z + .04, red, { glow: .6 }); }
+  const S = kit.paint(160, 160, g => { g.fillStyle = '#3a3b3d'; g.fillRect(-3, -3, 166, 166); g.fillStyle = red; for (const q of [[20, 10, 120, 30], [20, 10, 32, 80], [20, 62, 120, 30], [108, 62, 32, 80], [20, 112, 120, 30]]) g.fillRect(...q); });
+  panel(-9.3, -7.5, 6.35, 8, Z + .08, white, { cell: S, glow: .8 }); text('the ship', -8.4, 5.1, Z + .08, 4.6, 1.15, red, { on: '#3a3b3d', glow: .8, font: 'bold' });
+  const post = kit.paint(128, 160, g => { g.fillStyle = '#1c1a22'; g.fillRect(-3, -3, 134, 166); const c = ['#8a3bb0', '#c45ad0', '#5b2c8c', '#e8d6ee', '#3a2350', '#d8c23c']; for (let i = 0; i < 60; i++) { g.fillStyle = c[(i * 7) % 6]; g.beginPath(); g.ellipse((i * 43) % 128, (i * 29) % 160, 5 + i % 9, 4 + i % 13, i, 0, 7); g.fill(); } });
+  panel(l + .3, r, .25, h0, Z - .6, '#23262b', { glow: .35 }); for (const [x, w] of [[-11.9, 1.7], [-9.9, 2.2], [-4.2, 2.6]]) panel(x, x + w, .5, 2.75, Z - .55, white, { cell: post, glow: .6 }); for (let i = 0; i <= 6; i++) box(l + 1.4 + i * 1.95, l + 1.5 + i * 1.95, .2, h0, Z - .6, Z - .45, '#101114'); box(l, l + .3, 0, h0, Z - .5, Z, '#2a1b14'); box(r - .35, r, -.5, h0, b, Z, '#3a3d43');
+  cyl(-2.4, 0, 2.5, Z + 1.5, .3, .16, 7, '#e8701c');      // folded orange umbrella
+  const slate = kit.paint(200, 120, g => { g.fillStyle = '#44474d'; g.fillRect(-3, -3, 206, 126); g.fillStyle = '#33363b'; for (let j = 0; j < 15; j++) { g.fillRect(-3, j * 8, 206, 1.6); for (let i = 0; i < 7; i++) g.fillRect((i * 31 + j * 47) % 200, j * 8, 1.6, 8); } });
+  const twig = kit.paint(256, 128, g => { g.fillStyle = '#4a2f20'; g.fillRect(-3, -3, 262, 134); g.lineCap = 'round'; for (let i = 0; i < 70; i++) { g.strokeStyle = ['#b5754a', '#8f5836', '#c98a5a'][i % 3]; g.lineWidth = 2.5 + i % 3; const x = (i * 41) % 256, d = (i * 17) % 50 - 25; g.beginPath(); g.moveTo(x, 132); g.quadraticCurveTo(x + d, 70, x - d * .6, -4); g.stroke(); } });
+  at(l, 0, 0, -Math.PI / 2, () => {                        // side along the cross street: local x runs from the back (-26) to the corner (-2.9)
+    panel(-26, -2.9, 0, 8.3, 0, white, { cell: slate, su: 7, sv: 4.2 }); quad([-14, .1, .05], [-2.9, .1, .05], [-2.9, 3.4, .05], [-10, 3.4, .05], white, { cell: twig }); quad([-15, .1, .3], [-14.4, .1, .3], [-10, 3.75, .3], [-10.2, 3.4, .3], red); box(-10.1, -2.9, 3.4, 3.7, 0, .3, red);
+    for (const x of [-4.1, -8, -11.7, -15.4, -19]) for (let k = 0; k < 4; k++) { const y = (x < -14 ? .8 : 4) + k * (x < -14 ? 1.85 : 1.1); box(x, x + .4, y, y + (x < -14 ? 1.5 : .9), 0, .22, red); }
+  });
+  // ACB
+  const mint = '#c3e4da', line = '#eef6f3', blue = ['#2f8fb4', '#2b79a2', '#3fa3c0', '#26647f'], F = -.8, y0 = 5, H = 3.5, top = y0 + 6 * H;
+  const wall = (w, rows, wins) => kit.paint(w * 20, rows * 64, g => { g.fillStyle = mint; g.fillRect(-3, -3, w * 20 + 6, rows * 64 + 6); for (let x = 0; x < w * 20; x += 24) { g.fillStyle = '#a4c9c0'; g.fillRect(x, 0, 1.4, rows * 64); if (x % 72 === 24) { g.fillStyle = '#d2ecdf'; g.fillRect(x + 2, 0, 21, rows * 64); } }
+    for (let j = 0; j < rows; j++) { for (const [x, d] of wins[j % wins.length]) { g.fillStyle = blue[(j * 3 + x) % 4 | 0]; g.fillRect(x * 20, j * 64 + 7, d * 20, 56); g.fillStyle = '#7fd0e055'; g.fillRect(x * 20, j * 64 + 7, d * 20, 18); g.fillStyle = '#1d4a60'; for (let k = 1.2; k < d; k += 1.2) g.fillRect((x + k) * 20 - 1, j * 64 + 7, 2, 56); } g.fillStyle = line; g.fillRect(-3, j * 64, w * 20 + 6, 6); g.fillStyle = '#7fa39b'; g.fillRect(-3, j * 64 + 6, w * 20 + 6, 1.2); } });
+  const W1 = wall(23, 6, [[[1.2, 1.2], [4.8, 3.6], [10.8, 2.4], [16, 1.2], [19, 2.4]], [[1.2, 2.4], [7.2, 1.2], [9.6, 1.2], [13.2, 2.4], [18, 3.6]], [[1.2, 1.2], [6, 3.6], [12, 1.2], [15.6, 1.2], [20, 1.2]], [[1.2, 2.4], [6, 1.2], [8.4, 1.2], [12, 3.6], [18.5, 2.4]]]);
+  const W2 = wall(8, 6, [[[1.2, 1.2], [4.8, 1.2]]]), W3 = wall(12, 6, [[[1.2, 1.2], [4.8, 3.6]], [[2.4, 2.4], [8.4, 1.2]], [[1.2, 3.6], [7.2, 1.2]]]);
+  box(-.8, 22.5, y0, top, -21.4, F - .05, mint); box(22.4, 27.4, y0, top - H, -21.4, F - .05, mint); box(-1, 8, 0, 33, -21.3, -8.5, '#e6edf0'); box(-1.1, 8.1, 33, 33.5, -21.4, -8.4, '#f4f7f7');
+  panel(-.8, 22.5, y0, top, F, white, { cell: W1, glow: .3 }); panel(22.5, 27.4, y0, top - H, F, white, { cell: W3, glow: .3, su: 12 }); at(-.82, 0, 0, -Math.PI / 2, () => panel(-8.5, F, y0, top, 0, white, { cell: W2, glow: .3 })); at(27.42, 0, 0, Math.PI / 2, () => panel(.8, 21.4, y0, top - H, 0, white, { cell: W3, glow: .3, su: 12 })); at(22.52, 0, 0, Math.PI / 2, () => panel(.8, 21.4, top - H, top, .02, mint));
+  at(-1.02, 0, 0, -Math.PI / 2, () => { for (let k = 0; k < 8; k++) panel(-13.4, -11.8, 6 + k * 3.4, 8.4 + k * 3.4, 0, blue[k % 4], { glow: .35 }); for (const x of [-17.5, -10.2]) panel(x, x + .1, 0, 33, 0, '#c2cdd2'); }); at(8.02, 0, 0, Math.PI / 2, () => { for (let k = 0; k < 2; k++) panel(12, 18, 27 + k * 3, 29 + k * 3, 0, blue[k], { glow: .3 }); });
+  // open frame on the roof
+  const frame = (a, c, y, z) => { box(a, c, y + 2.1, y + 2.35, z - .25, z, line); for (let x = a; x < c; x += 2.4) box(x, x + .22, y, y + 2.1, z - .22, z, line); panel(a, c, y, y + 1.6, z - .3, '#58a9c2', { glow: .2 }); }; frame(-.8, 22.5, top, F); frame(22.5, 27.4, top - H, F); at(-.8, 0, 0, -Math.PI / 2, () => frame(-8.5, F, top, 0)); box(0, 22, top, top + .1, -21, -1.4, '#c9d2d4');
+  panel(18.9, 22.4, top - 3.3, top - .2, F + .12, '#1d2f6f'); logoBoard(T, kit, 'acb-word-w', 'ACB', 19.1, 22.2, top - 2.5, 1.4, F + .16, '#1d2f6f', white, [.9, .8]);
+  // canopy, ground floor, steps
+  box(-1.2, 28, 4.45, 5, -21.4, .9, '#23324c'); box(3.6, 27.4, -.5, 4.45, -21.2, F - 1, '#a8a9a5'); box(-.8, 3.6, -.5, 4.45, -21.2, -4.5, '#8f908c'); const Fg = F - .98;
+  for (const x of [-.8, 3.2, 21, 26.6]) box(x, x + .8, -.5, 4.45, -1.7, -.6, '#b9bab5'); panel(4.4, 12, 3.75, 4.4, Fg + .5, '#8fbf2c', { glow: .4 }); box(4.4, 12, 3.7, 4.42, Fg, Fg + .48, '#8fbf2c');
+  for (const x of [5.2, 7.6, 10, 12.6, 15]) { panel(x, x + 1.7, .95, 3.4, Fg + .03, '#2f7fb4', { glow: .5 }); panel(x + .4, x + 1.3, 1.3, 2.7, Fg + .05, '#8cc3de', { glow: .5 }); } for (const [y, c] of [[2.9, '#c4283a'], [2.2, '#3f9a4a'], [1.5, '#e8b52c']]) panel(4.05, 4.75, y, y + .65, Fg + .06, c, { glow: .5 });
+  panel(17.4, 21, .95, 4, Fg + .03, '#2a3a42', { glow: .5 }); panel(22, 26.4, .95, 4, Fg + .03, '#3a4f58', { glow: .4 }); panel(-.2, 3.2, .1, 4, -4.45, '#2f3a40', { glow: .4 }); for (let i = 0; i < 5; i++) box(17, 21.4, -.3, .9 - i * .18, Fg, F - .3 + i * .32, '#8b8c89'); box(22, 26.6, -.3, .8, -1.6, .4, '#5b5e5c'); box(22.1, 26.5, .8, 1.35, -1.5, .3, '#3f6a34');
+  const acbs = kit.paint(420, 100, g => { g.fillStyle = '#eef0f2'; g.fillRect(-3, -3, 426, 106); g.fillStyle = '#8fbf2c'; g.fillRect(-3, 90, 426, 14); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#1d2f8f'; g.font = 'bold 58px "Helvetica Neue", Arial, sans-serif'; g.fillText('ACBS', 16, 48, 176); g.fillRect(206, 18, 3, 60); g.font = '25px "Helvetica Neue", Arial, sans-serif'; g.fillText('Công ty Chứng khoán', 220, 32, 190); g.fillText('Securities Company', 220, 64, 190); });
+  box(4.6, 11, 5.1, 6.6, F, F + .2, '#dfe2e4'); panel(4.6, 11, 5.1, 6.6, F + .22, white, { cell: acbs, glow: .7 });
+  const tall = kit.paint(120, 300, g => { const q = g.createLinearGradient?.(0, 0, 0, 300); g.fillStyle = '#eef1f5'; g.fillRect(-3, -3, 126, 306); g.fillStyle = '#1d3f9a'; g.fillRect(-3, -3, 126, 150); g.fillStyle = '#4a86cf'; g.beginPath(); g.moveTo(-3, 146); g.lineTo(123, 120); g.lineTo(123, 172); g.lineTo(-3, 190); g.fill(); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 46px "Helvetica Neue", Arial, sans-serif'; g.fillText('ACB', 60, 66, 104); g.fillStyle = '#1d3f9a'; g.font = 'bold 17px "Helvetica Neue", Arial, sans-serif'; g.fillText('NGÂN HÀNG Á CHÂU', 60, 236, 108); });
+  box(26.6, 28.2, 5, 9.2, -2.4, F + .55, '#e6e9ec'); panel(26.6, 28.2, 5, 9.2, F + .57, white, { cell: tall, glow: .8 }); at(28.22, 0, 0, Math.PI / 2, () => panel(.25, 2.4, 5, 9.2, 0, white, { cell: tall, glow: .8 }));
+  return pack();
+};

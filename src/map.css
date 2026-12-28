@@ -1,0 +1,64 @@
+#mini,#atlas header,#atlas aside,#atlas footer,#dismiss{
+  position:fixed;background:var(--paper);box-shadow:0 3px 18px #14323d35;border-radius:14px;padding:5px;
+}
+#mini{display:none;left:18px;bottom:max(32px,env(safe-area-inset-bottom));width:172px;overflow:hidden}
+.riding #mini{display:block}
+#mini canvas{width:100%;aspect-ratio:1;height:auto;border-radius:10px;pointer-events:none}
+#mini span{display:block;margin:5px 0 1px;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+#atlas{padding:0;border:none;max-width:none;max-height:none;width:100%;height:100%;color:var(--ink);background:#b2dfdf;user-select:none}
+#atlas canvas{width:100%;height:100%;cursor:crosshair}
+#atlas header,#atlas footer{display:flex;align-items:center;gap:4px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#atlas header,#dismiss{top:max(16px,env(safe-area-inset-top))}
+#atlas strong,#atlas footer span{padding:0 12px}
+#atlas footer{bottom:max(20px,env(safe-area-inset-bottom));min-height:50px}
+#atlas aside,#dismiss{right:max(16px,env(safe-area-inset-right));font-size:24px;text-align:center;width:54px}
+#atlas aside{top:50%;transform:translateY(-50%)}
+#atlas aside b{display:block;font-size:12px;padding:5px;color:var(--accent)}
+#atlas aside b:before{content:'';display:block;margin:0 auto 2px;background:currentColor;width:13px;height:16px;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)}
+#atlas aside button{width:44px;padding:0}
+#placeBike{background:var(--accent);color:white}
+#atlas button:hover{filter:brightness(.93)}
+@media(max-width:760px){
+  .riding #hint{width:90%}
+  #mini{left:10px;width:138px;bottom:max(46px,env(safe-area-inset-bottom))}
+  #mini span{font-size:11px}
+  #atlas header{left:10px;transform:none}
+  #atlas strong{display:none}
+  #atlas footer{flex-wrap:wrap;justify-content:center;width:max-content;max-width:95vw;font-size:14px}
+  #atlas footer span{width:100%;text-align:center;white-space:normal}
+  #atlas aside,#dismiss{right:10px;width:46px;padding:1px}
+}
+@media(max-height:510px){
+  #mini{width:120px;bottom:18px}
+  .riding #hint{display:none}
+  .riding #panel label{display:none}
+}
+#legend{position:fixed;left:16px;top:max(20px,env(safe-area-inset-top));font-size:13px;font-weight:600}
+#legend span:not([hidden]){display:flex;align-items:center;gap:7px;background:var(--paper);padding:5px 10px;border-radius:8px;margin-bottom:4px}
+#legend span:before{content:'';width:11px;height:11px;border-radius:50%;background:var(--ink)}
+#legend span:first-child:before{background:var(--accent)}
+@media(max-width:760px){#legend{top:calc(max(16px,env(safe-area-inset-top)) + 62px);left:10px;display:flex;gap:4px}}
+@media(max-height:510px){#legend{display:none}}
+
+/* the small map opens the same view, and the bar is full while riding */
+@media (min-width:901px){.riding #mapButton{display:none}}
+
+/* driving on a touch screen: steering under the left thumb, throttle and brake under the right one */
+#pad{display:none}
+.thumbs.riding #pad{display:flex;align-items:flex-end;gap:10px;position:fixed;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(50px,calc(env(safe-area-inset-bottom) + 44px));pointer-events:none}
+#pad button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;width:70px;height:70px;padding:0;border-radius:50%;background:#fffaf0e0;color:var(--ink);font-size:15px;box-shadow:0 3px 14px #14323d45}
+#pad button:nth-child(3){margin-left:auto}
+#pad button:nth-child(4){width:86px;height:104px;border-radius:26px;background:var(--accent);color:var(--paper);font-size:20px}
+#pad button.down{filter:brightness(.82);transform:scale(.95)}
+#pad svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.thumbs.riding #panel label{display:none}
+.thumbs.riding #mini{left:max(12px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 70px);bottom:auto;width:112px}
+.thumbs.riding #speed{right:max(18px,env(safe-area-inset-right));bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 76px)}
+.thumbs.riding #hint{display:block;top:auto;bottom:calc(max(50px,env(safe-area-inset-bottom) + 44px) + 118px)}
+@media(max-height:510px){
+  .thumbs.riding #panel{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;top:12px}
+  .thumbs.riding #mini{top:12px;width:104px}
+  .thumbs.riding #pad{bottom:30px}
+  .thumbs.riding #credit{left:0;right:0;text-align:center}
+  .thumbs.riding #hint{bottom:30px;max-width:40vw;width:auto}
+}

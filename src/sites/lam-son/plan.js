@@ -1,0 +1,4 @@
+// Sân vận động Lam Sơn, 15 Lê Lợi (OSM ways 119008628 ground, 119008638 field, 220753333 stand) and the lotus on Bùng binh Lam Sơn (1386049957).
+const STAND = [-1058, -1752.6, -1091.5, -1681.4, -1104.2, -1688.7, -1071.6, -1758.8], GROUND = [-1031.3, -1784, -952.4, -1748.5, -955.8, -1723.9, -958.9, -1697.4, -963.1, -1688.6, -992.1, -1628.6, -1000.3, -1610.9, -1018, -1616, -1050, -1624, -1072, -1637, -1087.3, -1656.9, -1096.9, -1662, -1091, -1681, -1058, -1752.6];
+const RING = Array.from({ length: 16 }, (_, i) => [-955.6 + Math.sin(i / 8 * Math.PI) * 10.6, -1629.2 + Math.cos(i / 8 * Math.PI) * 10.6]).flat();
+export default { chunk: 256, name: 'Sân vận động Lam Sơn', at: [-1000, -1690], r: 105, up: 40, look: 2, off: [105, 48, 62], ride: [-950, -1674], houses: [{ ring: STAND, h: 8.5, wall: '#dcd9cc', roof: '#c9c7bd' }], clear: [GROUND, RING], paved: [GROUND, RING], far: [{ x: -955.6, z: -1629.2, w: 6, d: 6, h: 6, wall: '#e9e4ea' }] };

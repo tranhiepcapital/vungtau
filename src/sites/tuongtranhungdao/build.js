@@ -1,0 +1,94 @@
+// Tượng đài Trần Hưng Đạo in its triangular park between Trương Công Định, Trần Hưng Đạo and Hoàng Hoa Thám.
+// Seen in photographs: vecteezy.com 10058725, 10058626, 8356646, 9264484 (July 2022), stock.adobe.com 492486521, upcgreen.com 2021 (park at night, pergola, ramped planters),
+// ticotravel.com.vn (feast day): helmet with spike and neck guard, beard, right arm stretched out over the boats, left hand on the hilt, sword behind the leg, right foot
+// on the higher rock, grey-blue plinth with raised corners and gilt letters, incense urn, box scrolls, walk of buff tiles with squares, clipped trees in pots, iron lanterns, frangipani.
+import { tools } from '../nhathovungtau/build.js';
+const { min, max, abs, round, hypot, sin, cos, PI } = Math;
+
+export default kit => {
+  const T = tools(kit, kit.site.turn), { box, quad, beam, at, limb, ball, drape, land } = T, G = T.pic, hedge = G.hedge(), big = G.leaves([98, 134, 36], 380), flower = G.leaves([80, 104, 44], 420, '#fdfbf0'), boug = G.leaves([90, 100, 50], 330, '#f0409c'), spray = G.leaves([52, 96, 40], 420);
+  const Y0 = land(0, 0) + .14, B = '#575c5e';
+
+  // --- the figure, drawn at a man's size and enlarged; +z is where he looks, his right hand at -x
+  const hero = () => {
+    const o = { glow: .5 }, D = '#43484b', L = '#6c7070', f = { ...o, fine: true };
+    // legs in wrapped trousers and boots
+    for (const [hip, knee, foot] of [[[-.1, .95, .02], [-.21, .56, .13], [-.25, .13, .08]], [[.1, .95, 0], [.2, .5, .02], [.27, 0, -.04]]]) {
+      limb([[...hip, .14, .15], [(hip[0] + knee[0]) / 2, (hip[1] + knee[1]) / 2, (hip[2] + knee[2]) / 2, .145, .15], [...knee, .13, .135], [knee[0] + (foot[0] - knee[0]) * .3, knee[1] - (knee[1] - foot[1]) * .28, knee[2] + (foot[2] - knee[2]) * .3, .122, .128], [knee[0] + (foot[0] - knee[0]) * .42, knee[1] - (knee[1] - foot[1]) * .4, knee[2] + (foot[2] - knee[2]) * .4, .092, .1], [foot[0], foot[1] + .1, foot[2], .078, .09], [foot[0], foot[1], foot[2], .085, .1]], 12, B, o);
+      limb([[foot[0], foot[1] + .06, foot[2] - .1, .06, .06], [foot[0] - .01, foot[1] + .07, foot[2] + .03, .078, .075], [foot[0] - .03, foot[1] + .05, foot[2] + .17, .07, .055], [foot[0] - .04, foot[1] + .06, foot[2] + .25, .035, .035]], 9, D, o);
+      for (const t of [.3, .42]) ball(knee[0] + (foot[0] - knee[0]) * t, knee[1] - (knee[1] - foot[1]) * t, knee[2] + (foot[2] - knee[2]) * t, .13 - (t - .3) * .3, .018, .14 - (t - .3) * .3, L, { ...f, n: 12, m: 5 });
+    }
+    // coat: folds, flares to his left, open in front
+    limb([[0, 1.1, 0, .19, .14], [.01, 1, 0, .215, .165], [.03, .82, -.01, .265, .2], [.06, .64, -.02, .31, .23], [.085, .5, -.035, .335, .245]], 36, B, { ...o, fold: .13, folds: 8 });
+    limb([[-.13, 1.04, .05, .12, .12], [-.17, .86, .07, .15, .15], [-.2, .7, .08, .165, .165]], 14, D, o); for (let i = 0; i < 8; i++) { const a = 1.9 + i * .28, y0 = 1, y1 = .7; beam([-.13 + cos(a) * .125, y0, .05 + sin(a) * .125], [-.2 + cos(a) * .172, y1, .08 + sin(a) * .172], .016, .016, L, f); }
+    for (const [x, w] of [[-.03, .035], [.045, .03]]) beam([x, 1.05, .165], [x + .035, .72, .24], w, .02, L, o);                         // sash ends
+    // chest, belt, breastplate
+    limb([[0, 1.05, 0, .185, .14], [0, 1.18, 0, .2, .145], [0, 1.32, 0, .225, .155], [0, 1.43, -.005, .235, .14], [0, 1.5, -.01, .16, .115], [0, 1.55, 0, .085, .085]], 20, B, o);
+    limb([[0, 1.045, 0, .205, .16], [0, 1.06, 0, .213, .168], [0, 1.1, 0, .213, .168], [0, 1.115, 0, .205, .16]], 20, D, o); for (const x of [-.1, -.03, .04, .11]) box(x - .022, x + .022, 1.055, 1.105, .15, .178, L, f);
+    ball(0, 1.32, .1, .13, .1, .062, D, o); ball(0, 1.32, .15, .035, .035, .022, L, f); for (const s of [-1, 1]) { beam([s * .05, 1.38, .15], [s * .14, 1.46, .1], .022, .02, L, f); }  T.tube([[-.13, 1.4, .13], [-.05, 1.42, .155], [.05, 1.37, .165], [.1, 1.3, .15], [.04, 1.23, .16], [-.06, 1.26, .165], [-.1, 1.2, .145], [-.02, 1.15, .155], [.08, 1.17, .15]], .017, 6, L, f);
+    // collar and cape down the back
+    limb([[0, 1.47, 0, .21, .15], [0, 1.52, 0, .15, .125], [0, 1.57, 0, .1, .1]], 16, D, o);
+    { const n = 14, a = [], b = [], c = [], q = (r, z, y, k) => Array.from({ length: n + 1 }, (_, i) => { const t = PI * (1.02 + .96 * i / n); return [cos(t) * r * (1 + k * cos(i * 2.6)), y, sin(t) * z * (1 + k * cos(i * 2.6)) - .02]; }); const r0 = q(.23, .16, 1.47, 0), r1 = q(.27, .22, 1.1, .05), r2 = q(.34, .33, .62, .09); for (const [u, v] of [[r1, r0], [r2, r1]]) { T.loft(u, v, D, { ...o, open: true }); T.loft([...u].reverse(), [...v].reverse(), D, { ...o, open: true }); } }
+    // right arm pointing, wide sleeve; ribbed shoulder guards
+    limb([[-.2, 1.43, 0, .09, .1], [-.3, 1.4, .05, .105, .11], [-.42, 1.35, .12, .095, .1], [-.54, 1.33, .19, .09, .09], [-.62, 1.325, .235, .075, .075]], 12, B, { ...o, side: [0, 1, 0] }); limb([[-.61, 1.325, .23, .05, .05], [-.7, 1.32, .28, .045, .04]], 8, L, { ...o, side: [0, 1, 0] });
+    limb([[-.69, 1.325, .275, .05, .032], [-.76, 1.33, .315, .05, .03], [-.81, 1.33, .34, .035, .025]], 8, L, { ...o, side: [0, 1, 0] }); beam([-.79, 1.335, .325], [-.92, 1.35, .395], .024, .024, L, { ...o, n: 6 }); beam([-.72, 1.35, .3], [-.76, 1.39, .35], .02, .02, L, { ...f, n: 5 }); for (const k of [0, 1, 2]) beam([-.79 + k * .008, 1.315 - k * .012, .33 - k * .02], [-.82 + k * .02, 1.27, .32 - k * .03], .02, .02, L, { ...f, n: 5 });
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const t = i / 5; ball(s * (.21 + t * .1), 1.45 - t * .12 + (s < 0 ? t * .05 : 0), .01 + (s < 0 ? t * .05 : 0), .1 + t * .012, .018, .115 + t * .008, i & 1 ? L : D, { ...f, n: 10, m: 4 }); }
+    // left arm bent, hand on the hilt, sword behind the thigh
+    limb([[.2, 1.43, 0, .09, .1], [.3, 1.36, -.01, .1, .11], [.37, 1.22, -.02, .095, .1], [.39, 1.13, .01, .09, .09], [.33, 1.06, .1, .075, .075], [.28, 1.03, .16, .055, .055]], 12, B, o); ball(.25, 1.025, .185, .055, .05, .055, L, o); for (let i = 0; i < 4; i++) beam([.215, 1.05 - i * .02, .215], [.275, 1.05 - i * .02, .235], .017, .017, L, { ...f, n: 5 });
+    beam([.24, 1.12, .24], [.265, .98, .13], .03, .03, D, { ...o, n: 7 }); beam([.265, .98, .13], [.5, .3, -.27], .05, .035, D, o); ball(.27, .97, .12, .07, .02, .05, L, o); ball(.5, .3, -.27, .035, .04, .035, L, o); ball(.238, 1.14, .25, .03, .03, .03, L, f);
+    // head turned a little to his right: face, beard, helmet with neck guard and spike
+    at(0, 0, .005, -.16, () => {
+      limb([[0, 1.5, 0, .07, .07], [0, 1.58, .01, .066, .07]], 10, L, o); ball(0, 1.665, .02, .082, .112, .098, L, { ...o, n: 16, m: 12 }); limb([[0, 1.6, .075, .055, .035], [0, 1.555, .098, .042, .032], [0, 1.515, .11, .026, .02], [0, 1.48, .112, .007, .007]], 9, D, o); beam([-.045, 1.618, .112], [0, 1.628, .124], .016, .014, D, f); beam([.045, 1.618, .112], [0, 1.628, .124], .016, .014, D, f);
+      limb([[0, 1.705, .108, .014, .012], [0, 1.655, .13, .02, .018]], 6, L, f); for (const s of [-1, 1]) { beam([s * .014, 1.7, .113], [s * .066, 1.708, .095], .018, .016, D, f); ball(s * .036, 1.685, .104, .014, .008, .01, '#20282d', f); beam([s * .012, 1.628, .128], [s * .05, 1.585, .115], .016, .014, D, f); }
+      ball(0, 1.735, .005, .108, .1, .118, B, { ...o, n: 18, m: 10 }); limb([[0, 1.715, .008, .112, .122], [0, 1.74, .008, .113, .123]], 18, D, o); T.cyl(0, 1.82, 1.86, 0, .035, .028, 8, L, o); T.cyl(0, 1.86, 1.99, 0, .02, .003, 7, L, o); ball(0, 1.75, .118, .03, .035, .016, L, f);
+      { const n = 14, q = (r, z, y) => Array.from({ length: n + 1 }, (_, i) => { const t = PI * (.86 + 1.28 * i / n); return [cos(t) * r, y, sin(t) * z + .005]; }), r0 = q(.112, .12, 1.72), r1 = q(.128, .135, 1.6), r2 = q(.185, .17, 1.49); for (const [u, v] of [[r1, r0], [r2, r1]]) { T.loft(u, v, B, { ...o, open: true }); T.loft([...u].reverse(), [...v].reverse(), B, { ...o, open: true }); } }
+    });
+  };
+  // --- rock and plinth
+  const S = 2.2, W = 2.42, H = 3.7, sq = (h, y) => [[-h, y, h], [h, y, h], [h, y, -h], [-h, y, -h]], stain = kit.paint(200, 180, (g, w, h) => { g.fillStyle = '#5d6d7a'; g.fillRect(-4, -4, w + 8, h + 8); for (let i = 0; i < 1500; i++) { const v = T.r(-18, 18); g.fillStyle = `rgba(${90 + v},${108 + v},${122 + v},.35)`; g.fillRect(T.r(0, w), T.r(0, h), T.r(1, 9), T.r(2, 20)); } for (let i = 0; i < 26; i++) { const x = T.r(0, w), q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, `rgba(30,38,46,${T.r(.1, .4)})`); q.addColorStop(1, 'rgba(30,38,46,0)'); g.fillStyle = q; g.fillRect(x, 0, T.r(2, 10), h); } const q = g.createLinearGradient(0, h * .8, 0, h); q.addColorStop(0, 'rgba(160,96,40,0)'); q.addColorStop(1, 'rgba(160,96,40,.6)'); g.fillStyle = q; g.fillRect(0, h * .8, w, h * .2 + 4); });
+  at(0, Y0, 0, 0, () => {
+    const a = sq(W, -.3), b = sq(S, H); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(a[i], a[j], b[j], b[i], '#ffffff', { cell: stain, glow: .35 }); } T.floor(-S, S, -S, S, H, '#64727e'); for (const x of [-1, 1]) for (const z of [-1, 1]) { const q = (u, e) => [min(u * S, u * (S - e)), max(u * S, u * (S - e))]; box(...q(x, .75), H, H + .2, ...q(z, .28), '#64727e'); box(...q(x, .28), H, H + .2, ...q(z, .75), '#64727e'); box(...q(x, .4), H, H + .36, ...q(z, .4), '#64727e'); }
+    T.text('QUỐC CÔNG TIẾT CHẾ HƯNG ĐẠO VƯƠNG', 0, H - .55, S + .065, 3.9, .3, '#e2b552', { glow: .5, px: 900, py: 60 }); T.text('TRẦN QUỐC TUẤN', 0, H - .98, S + .085, 2.6, .42, '#e2b552', { glow: .5, px: 560, py: 84 });
+    // rock
+    const R = (x, z, rx, ry, rz) => { const m = new kit.THREE.IcosahedronGeometry(1, 2), p = m.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + .13 * sin(p.getX(i) * 7 + x) * cos(p.getZ(i) * 6 + z) + .06 * sin(p.getY(i) * 11); p.setXYZ(i, p.getX(i) * rx * k + x, max(p.getY(i) * ry * k, -.1) + H, p.getZ(i) * rz * k + z); } m.setAttribute('normal', new kit.THREE.Float32BufferAttribute([...Array(p.count)].flatMap((_, i) => { const v = T.V((p.getX(i) - x) / rx, (p.getY(i) - H) / ry + .15, (p.getZ(i) - z) / rz).normalize(); return [v.x, v.y, v.z]; }), 3)); T.weather(T.put(m, '#7b868d', { glow: .12 }), .3, 3); };
+    R(0, 0, 1.75, .62, 1.45); R(.55, .75, 1, 1.02, .75); R(-.9, -.3, .9, .5, .9); R(-.3, 1.35, .62, .85, .4);
+    // faces his right-hand side of the walk, over Hoàng Hoa Thám
+    at(.05, H + .52, 0, PI / 3, () => { T.cur.scale.setScalar(3.55); hero(); T.weather(T.cur, .3); });
+  });
+  T.stop(-2.5, -2.5, 2.5, -2.5, 2.5, 2.5, -2.5, 2.5);
+
+  // --- ground: lawn, walks of buff tiles, box scrolls
+  const park = [[31, -20.2], [1.2, 66.4], [-3.4, 65.8], [-23.4, -28.3], [-21, -33], [25, -25.2]], tile = kit.paint(160, 160, (g, w, h) => { g.fillStyle = '#a5693f'; g.fillRect(-4, -4, w + 8, h + 8); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const v = T.r(-14, 14); g.fillStyle = `rgb(${206 + v},${146 + v},${98 + v})`; g.fillRect(i * 26.7 + .8, j * 26.7 + .8, 25, 25); } }), lawn = kit.paint(160, 160, (g, w, h) => { g.fillStyle = '#6f9440'; g.fillRect(-4, -4, w + 8, h + 8); for (let i = 0; i < 2600; i++) { const v = T.r(); g.fillStyle = `rgb(${88 + v * 56 | 0},${122 + v * 56 | 0},${44 + v * 34 | 0})`; g.fillRect(T.r(0, w), T.r(0, h), 1.6, T.r(2, 6)); } });
+  const side = kit.paint(160, 160, (g, w, h) => { g.fillStyle = '#6d6258'; g.fillRect(-4, -4, w + 8, h + 8); for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 3 ? '#9a7a5c' : '#4e4a46'; g.fillRect(i * 40 + (j & 1) * 20 - 20 + 1, j * 20 + 1, 38, 18); g.fillRect(i * 40 + (j & 1) * 20 + 141, j * 20 + 1, 38, 18); } });
+  drape(park, .12, '#ffffff', { cell: lawn, su: 3 }); T.kerb(park, .3, .2, '#cfcabd', { closed: true });
+  const X = 1.2, path = (p, h = .15) => drape(p, h, '#ffffff', { cell: tile, su: 2 }), strip = (a, b, w, h) => { const l = hypot(b[0] - a[0], b[1] - a[1]), u = (b[1] - a[1]) / l * w / 2, v = -(b[0] - a[0]) / l * w / 2; path([[a[0] - u, a[1] - v], [b[0] - u, b[1] - v], [b[0] + u, b[1] + v], [a[0] + u, a[1] + v]], h); };
+  path([[X - 3, 8.6], [X + 3, 8.6], [X + 3, 44.5], [X - 3, 44.5]]); path([[-9.6, 8.1], [11.6, 7.9], [11.6, 11.8], [-9.6, 12]], .155); strip([-15.4, 9], [-9, 9], 2.4); strip([11, 9], [18, 9], 2.4); strip([9.9, 8.6], [9.4, -11], 2.2, .152); strip([-8.7, 8.6], [-9.4, -11], 2.2, .152); strip([-10.4, -10], [10.4, -10], 2.2, .157); strip([-9.2, -10], [-10.4, -18], 2.2); strip([9.4, -10], [8.9, -19], 2.2);
+  strip([-20.6, -17.8], [26, -19.8], 2.4, .154); path([...Array(16)].map((_, i) => [cos(i / 8 * PI) * 3.4, -17 + sin(i / 8 * PI) * 3.4]), .16); strip([1.7, -19], [1.2, -28.4], 2.2); strip([-1.9, -19], [-2.6, -29], 2.2);
+  { const a = [[-7.4, 44], [9.2, 44], [7.2, 50], [-6, 50]]; path(a, .157); }
+  // side pavement under the trees, between the lawn and Trần Hưng Đạo
+  drape([[29.4, -15.6], [31, -20.2], [2.2, 63.4], [-.6, 63]].map(([x, z]) => [x, z]), .17, '#ffffff', { cell: side, su: 2.4 });
+  const mark = (z, k) => { for (const [r, w] of [[1.05, .13], [.7, .1], [.3, .3]]) for (let i = 0; i < 4; i++) { const c = [[-r, -r], [r, -r], [r, r], [-r, r]], a = c[i], b = c[(i + 1) % 4]; const l = r * 2, u = (b[1] - a[1]) / l * w / 2, v = -(b[0] - a[0]) / l * w / 2, y = land(X, z) + .185; quad([X + a[0] + u, y, z + a[1] + v], [X + a[0] - u, y, z + a[1] - v], [X + b[0] - u, y, z + b[1] - v], [X + b[0] + u, y, z + b[1] + v], '#4c4742', { fine: true }); } }; for (let i = 0; i < 6; i++) mark(14.5 + i * 5.2);
+  for (let i = 0; i < 7; i++) for (const s of [-1, 1]) T.floor(X + s * 1.9 - .13, X + s * 1.9 + .13, 12 + i * 5.2 - .13, 12 + i * 5.2 + .13, land(X, 12 + i * 5.2) + .19, '#e8f4f2', { glow: 1, fine: true });
+  // box scrolls round the plinth
+  const low = (p, w = .34, h = .42) => { for (let i = 0; i + 1 < p.length; i++) { const [a, b] = p[i], [c, d] = p[i + 1]; beam([a, land(a, b) + h / 2 + .05, b], [c, land(c, d) + h / 2 + .05, d], w, h, '#dcecb4', { cell: hedge }); } };
+  const curl = (x, z, r, a0, dir, n = 12, turns = 1.35) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, a = a0 + dir * t * turns * 2 * PI, q = r * (1 - t * .78); return [x + cos(a) * q, z + sin(a) * q]; });
+  for (const s of [-1, 1]) { const x = s * 5.4; for (const [z, r, d] of [[5.6, 1.35, 1], [2.3, 1.5, -1], [-1.3, 1.5, 1], [-5, 1.6, -1]]) { low(curl(x, z, r, s > 0 ? PI / 2 * d : PI - PI / 2 * d, s * d)); } low([[s * 3, 7], [s * 3.4, 3.4], [s * 3, 0], [s * 3.4, -4], [s * 3, -8]], .3); low([[s * 7.9, 7.2], [s * 7.9, -8.4]], .5, .5); low([[s * 7.9, -8.4], [0, -8.4]], .5, .5); low([[s * 7.9, 7.2], [s * 3.4, 7.2]], .5, .4); low([[s * 3.4, 7.2], [s * 2.6, 6], [s * 1.5, 5.3], [0, 5]], .7, .45); for (const z of [-6.6, -4.4]) low(curl(s * 1.9, z, .8, 0, s, 9, 1.1), .26); }
+  // urn
+  { const y = land(X * .4, 7.6) + .15, x = .4, z = 7.6; T.cyl(x, y, y + .02, z, 1, 1, 24, '#5b4a3f'); T.cyl(x, y, y + .3, z, .42, .36, 12, '#a7a39a'); T.turned([[.18, 0], [.2, .22], [.46, .42], [.52, .66], [.4, .86], [.5, 1]], x, y + .3, z, 14, '#a7a39a'); for (const s of [-1, 1]) T.tube([[x + s * .46, y + 1, z], [x + s * .68, y + 1.12, z], [x + s * .66, y + 1.42, z], [x + s * .5, y + 1.36, z]], .05, 6, '#a7a39a', { fine: true }); T.crown(x, y + 1.45, z, .22, .3, .22, 10, .3, boug, '#ffffff', { fine: true }); T.post(x, z, .6); }
+  // walk: pots, lanterns, low hedges, benches
+  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) T.topiary(X + s * 3.55, 14.2 + i * 3.4, 2.75, hedge, { tiers: i % 3 === 2 ? 4 : 6, r: i % 3 === 2 ? .9 : .72 });
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) T.lantern(X + s * 4.5, 12.6 + i * 6.2, 4.3);
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) T.hedge([[X + s * 4.9, 14 + i * 10.6], [X + s * 4.9, 20.6 + i * 10.6]], .5, .5, hedge, false, .1);
+  for (const [x, z] of [[-6.6, 16], [-6.4, 26], [8.6, 16], [8, 26], [6.9, 36], [-5.6, 36], [12.4, 3], [12.2, -5], [-11.4, 3], [-11.4, -5]]) { const y = land(x, z) + .12; box(x - .32, x + .32, y + .36, y + .46, z - 1.1, z + 1.1, '#b98a52'); for (const q of [-.8, .8]) box(x - .24, x + .24, y - .05, y + .36, z + q - .1, z + q + .1, '#8f6a42'); }
+  for (const [x, z] of [[-4.9, 6.6], [6.4, 6.6]]) { const y = land(x, z); T.beam([x, y, z], [x, y + 1.4, z], .08, .05, '#5b4a3a', { n: 5 }); for (const [h, r] of [[1.2, .95], [2, .85], [2.8, .62], [3.5, .34]]) T.crown(x, y + h, z, r, .75, r, 20, .8, spray, '#cfe0a8'); T.post(x, z, .3); }
+  // trees: round ones and frangipani by the walk, old ones along the streets and behind
+  for (const [x, z, h, r, c] of [[-8.4, 21, 4.4, 2.3, big], [-7.6, 31, 4.2, 2.1, big], [-6.4, 40, 3.8, 1.8, flower], [11.6, 14, 5, 2.4, flower], [9.6, 21.5, 4.6, 2.2, big], [10, 29.5, 5, 2.4, flower], [7.4, 40.5, 4, 1.9, big], [-13.4, 15, 4.8, 2.3, flower], [14.6, 1, 5, 2.5, big], [-13.8, 0, 5, 2.4, big], [15, -13.6, 4.6, 2.2, flower], [-15.6, -13, 4.6, 2.2, big]]) T.tree(x, z, h, r, c, { n: 72, col: '#d6ec9c', trunk: h * .32, size: r * .68 });
+  for (const [x, z, h] of [[21.4, -6.5, 13], [19.2, .4, 12], [14.9, 13, 12], [12.2, 20.8, 13], [3.6, 52, 11], [-1.4, 57, 10], [-13.6, 6.4, 11], [-17.6, -7, 12], [-19.8, -22, 12], [-12, -24.6, 12], [-6.6, -25.2, 13], [6.4, -24.4, 13], [14.4, -23.4, 12], [23.6, -21.8, 12]]) T.giant(x, z, h, big, { clumps: 5, bark: '#8e8272', wide: h * .24 });
+  // ramped planters with bougainvillea on a frame, closing the square to the north; pale scrolls towards the lawn
+  for (const s of [-1, 1]) { const x0 = s * 12.8, x1 = s * 5, z = -13.8, y = land(s * 9, z) + .1; T.slab([[min(x0, x1), 0], [max(x0, x1), 0], s > 0 ? [x0, 1.1] : [x1, .45], s > 0 ? [x1, .45] : [x0, 1.1]].map(([a, b]) => [a, b + y]), z - .5, z + .5, '#c9a183', { glow: .3 }); for (let i = 0; i < 4; i++) { const x = x1 + (x0 - x1) * (i + .4) / 4; for (const q of [-1.2, 1.2]) box(x - .06, x + .06, y - .2, y + 2.7, z + q - .06, z + q + .06, '#e4e0d6'); beam([x, y + 2.7, z - 1.4], [x, y + 2.7, z + 1.4], .08, .1, '#e4e0d6'); T.crown(x, y + 2.75, z, 1.3, .42, 1.5, 30, 1, boug, '#ffffff', { glow: .08 }); T.crown(x, y + 1.3, z, 1, .5, .6, 14, .8, big, '#d6ec9c'); }
+    for (let i = 0; i < 3; i++) T.tube([...Array(8)].map((_, k) => { const a = k / 7 * 4.4; return [s * (6.6 + i * 2.1) + cos(a) * (.8 - k * .07), y + .1 + sin(a * .72) * .55 * (1 - k * .06), z + .75]; }), .07, 5, '#f4efe2', { fine: true, glow: .4 }); }
+  for (const s of [-1, 1]) for (const z of [-9, -4, 1, 6]) T.lantern(s > 0 ? 11.6 : -10.6, z, 3.4);
+  for (const [x, z] of [[-3.4, 4.6], [3.4, 4.6], [-3.4, -4.6], [3.4, -4.6]]) { const y = land(x, z); box(x - .16, x + .16, y, y + .4, z - .16, z + .16, '#2b3135', { fine: true }); quad([x - .13, y + .41, z + .13], [x + .13, y + .41, z + .13], [x + .13, y + .41, z - .13], [x - .13, y + .41, z - .13], '#fff3d0', { glow: 1, fine: true }); }
+  const paints = ['#b3222a', '#22262b', '#e9e9e6', '#2b4d86', '#7d8488']; for (let i = 0; i < 10; i++) T.scooter(26 - i * .52, -11.5 + i * 1.5, PI / 2 + .35 + T.r(-.06, .06), paints[i * 3 % 5], land(26 - i * .52, -11.5 + i * 1.5) + .17);
+  return T.pack();
+};

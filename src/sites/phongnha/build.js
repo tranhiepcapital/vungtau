@@ -1,0 +1,14 @@
+import { white } from '../front.js';
+import { street } from '../streetfront.js';
+
+export default kit => {
+  const { root, box, panel, sign, text, slab, arch, at, card, bars, pack } = street(kit), dark = '#4a4b49', gold = '#e0ae38';
+  const rock = kit.paint(96, 96, g => { g.fillStyle = '#565755'; g.fillRect(-3, -3, 102, 102); for (let i = 0; i < 90; i++) { g.fillStyle = ['#3c3d3c', '#6d6e6a', '#494a48'][i % 3]; g.fillRect(kit.random() * 96, kit.random() * 96, 5, 4); } }), brick = kit.paint(64, 64, g => { g.fillStyle = '#c9bba8'; g.fillRect(-3, -3, 70, 70); g.fillStyle = '#b4603f'; for (let j = 0; j < 8; j++) for (let i = -1; i < 4; i++) g.fillRect(i * 16 + (j & 1) * 8 + 1, j * 8 + 1, 14, 6); });
+  box(-7.4, -6.9, -.5, 7.2, -2.2, -.2, dark); box(1.6, 2.1, -.5, 7.2, -2.2, -.2, dark); box(-7.4, 2.1, 6.9, 7.4, -2.2, 0, dark); slab([[-7.4, -.2], [2.1, -.2], [2.1, 7.2], [-7.4, 7.2]], -.5, 0, dark, { holes: [[[-6.3, 0], [1, 0], ...arch(-2.65, 7.3, 1.6, 3.6).reverse()]] }); panel(-7.2, 1.9, 5.4, 7.1, .02, white, { cell: rock, su: 2.4, sv: 1.7 });
+  [...'PHONG NHA COFFEE'].forEach((c, i, l) => { if (c === ' ') return; const a = Math.PI * (.93 - .86 * i / (l.length - 1)), x = -2.65 + 4.1 * Math.cos(a), y = 1.7 + 4 * Math.sin(a); at(x, 0, 0, 0, () => text(c, 0, y - .28, .06, .5, .66, gold, { glow: .6 })); });
+  box(-7.4, 2, -.5, 5.2, -20, -5, '#5b5a55'); panel(-6.6, 1.4, .1, 4.6, -4.95, '#3a3530', { glow: .5 }); box(-4.4, -.2, 0, 3, -4.9, -3.4, '#a9dcd8'); sign('Pona Shop', -4.5, -.1, 2.9, .8, -3.3, '#e2a3c0', '#f4e03a'); panel(-3.2, -1.2, .1, 2.1, -3.35, '#4a3f3a', { glow: .7 }); sign('Café Phong Nha', -8.4, -7.4, 2.2, .8, .3, '#1c1d1f'); for (let i = 0; i < 12; i++) { const x = -3.4 + i * .45, y = 6.6 + .5 * Math.sin(i * 2.1); box(x, x + .4, y, y + .3, -.1, .3, i % 3 ? '#4f8a3f' : '#c43f9a'); }
+  // unfinished house
+  box(4.4, 12, -.5, 3.6, -26, -.5, '#b9b4a8'); box(4.4, 12, 3.4, 9, -26, -4, '#b0674a'); panel(4.4, 12, 3.6, 9, -3.96, white, { cell: brick, su: 1.8, sv: 1.2 }); at(4.38, 0, -14, -Math.PI / 2, () => panel(-12, 10, 3.6, 9, 0, white, { cell: brick, su: 1.8, sv: 1.2 })); at(12.02, 0, -14, Math.PI / 2, () => panel(-10, 12, 3.6, 9, 0, white, { cell: brick, su: 1.8, sv: 1.2 })); box(4.2, 12.2, 9, 9.4, -26, -.3, '#a9a49a'); for (const x of [4.6, 8.1, 11.6]) box(x - .15, x + .15, 3.4, 9, -.7, -.4, '#a9a49a'); panel(4.5, 8.2, 3.7, 9, -.6, white, { cell: bars('#8d8f8e', 10), kind: 'cut', su: 1.6, sv: 5.3 });
+  box(5.6, 12.2, 3.9, 7, .1, .2, '#f1f3f4'); text('HOÀNG LONG', 8.9, 5, .22, 5.8, 1.2, '#d0262c', { glow: .4 }); text('DỊCH VỤ VẬN TẢI - DU LỊCH', 8.9, 6.4, .22, 5.8, .45, '#2458a8'); panel(5.6, 12.2, 3.9, 4.7, .215, '#2458a8'); sign('TATU LUXURY', 7.4, 11.8, 2.5, 1, .3, '#1f6a4a'); panel(7.6, 11.6, .1, 2.4, -.4, white, { cell: bars('#d3d6d6', 7), su: 1.4, sv: 2.3 }); panel(4.4, 7.4, .1, 3.2, -.4, '#8fae9c');
+  return pack();
+};

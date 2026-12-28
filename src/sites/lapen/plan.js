@@ -1,0 +1,3 @@
+// Lapen Center, 33A Ba Mươi Tháng Tư (OSM way 738372473).
+const BASE = [164.6, -3638.9, 183.6, -3601.7, 256.1, -3638.2, 237.2, -3675.4], YARD = [183.6, -3601.7, 188, -3595.5, 257.5, -3630.5, 256.1, -3638.2];
+export default { chunk: 160, name: 'Lapen Center', at: [210.4, -3638.6], r: 58, up: 106, look: 46, off: [103, 44, 145], ride: [222, -3588], houses: [{ ring: BASE, h: 24, wall: '#8a868a', roof: '#a5a4a5' }], clear: [YARD], paved: [YARD], far: [{ x: 186, z: -3626.5, turn: -.4665, w: 26, d: 30, y: 24, h: 73, wall: '#dfe0e0', roof: '#c5c7c8' }, { x: 234.5, z: -3651, turn: -.4665, w: 26, d: 30, y: 24, h: 73, wall: '#dfe0e0', roof: '#c5c7c8' }] };

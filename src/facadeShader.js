@@ -407,7 +407,7 @@ export function plug(s, body) {
         totalEmissiveRadiance+=max(gSky,gMetal)*fr*mix(fogColor,hemisphereLights[0].skyColor*.35,sat(rf.y*1.6))*.9; }
       #endif`)
     .replace('#include <lights_fragment_begin>', chunk.lights_fragment_begin.replace(/getDirectionalLightInfo\([^;]*;/g, '$&\ndirectLight.color*=gSun;'))
-    .replace('#include <aomap_fragment>', 'float baseAO = mix(.78, 1., smoothstep(0., 2.2, max(vW.y, 0.))); reflectedLight.indirectDiffuse*=gAO*baseAO; reflectedLight.indirectSpecular*=mix(gAO,1.,gSky); reflectedLight.directDiffuse*=gDif*mix(.88, 1., baseAO);');
+    .replace('#include <aomap_fragment>', 'float baseAO = mix(.84, 1., smoothstep(0., 3.0, max(vP.y, 0.))); reflectedLight.indirectDiffuse*=gAO*baseAO; reflectedLight.indirectSpecular*=mix(gAO,1.,gSky); reflectedLight.directDiffuse*=gDif*mix(.90, 1., baseAO);');
 }
 
 // aSlot: the tile; its share in uTiles says how much of it is drawn yet. The boxes of city-far.js cover the other pixels.
